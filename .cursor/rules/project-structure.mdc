@@ -1,0 +1,263 @@
+---
+description: Next.js + Supabase Auth Template - Project Structure & Architecture Rules
+globs:
+alwaysApply: true
+---
+
+# Next.js + Supabase Auth Template Structure
+
+## 🧩 Overview
+
+Production-ready authentication template built with **Next.js 15 App Router** using **CLEAN architecture principles**.  
+Includes Supabase authentication with email/password, server-side token exchange, and protected routes.
+
+**Core Stack**
+
+- Framework: **Next.js 15 (App Router, React Server Components)**
+- Database + Auth: **Supabase**
+- Styling: **TailwindCSS + Shadcn/UI**
+- Forms: **React Hook Form + Zod**
+- State: **React Query (TanStack)**
+- CI/CD: **GitHub Actions + Vercel**
+- Language: **TypeScript**
+
+---
+
+## 📦 Project Structure
+
+```
+app/                                # Next.js App Router root
+├── (public)/                       # Publicly accessible routes
+│   ├── page.tsx                    # Landing page
+│   ├── login/                      # Login page
+│   │   └── page.tsx
+│   ├── signup/                     # Signup page
+│   │   ├── page.tsx
+│   │   └── success/                # Post-signup confirmation
+│   │       └── page.tsx
+│   ├── reset-password/             # Password reset flow
+│   │   ├── page.tsx
+│   │   └── confirm/
+│   │       └── page.tsx
+│   └── layout.tsx                  # Public pages layout
+│
+├── (protected)/                    # Authenticated routes
+│   ├── dashboard/                  # Main authenticated view
+│   │   └── page.tsx
+│   └── layout.tsx                  # Protected layout (add sidebar, header, etc.)
+│
+├── actions/                        # Server Actions
+│   ├── loginAction.ts
+│   ├── signupAction.ts
+│   ├── logoutAction.ts
+│   ├── resetPasswordRequestAction.ts
+│   └── resetPasswordConfirmAction.ts
+│
+├── auth/                           # Auth confirmation handler
+│   └── confirm/
+│       └── route.ts                # PKCE token exchange
+│
+├── error/                          # Error pages
+│   └── page.tsx
+│
+├── layout.tsx                      # Root layout (providers, fonts, metadata)
+├── page.tsx                        # Landing page
+└── globals.css                     # Global styles
+
+src/
+├── presentation/                   # UI layer (React components + hooks)
+│   ├── components/                 # UI components (Shadcn/UI, shared)
+│   │   ├── authentication/         # Auth forms
+│   │   │   ├── AuthFormContainer.tsx
+│   │   │   ├── LogInForm.tsx
+│   │   │   ├── SignUpForm.tsx
+│   │   │   ├── ResetPasswordRequestForm.tsx
+│   │   │   └── ResetPasswordConfirmForm.tsx
+│   │   ├── LogoutButton.tsx
+│   │   └── ui/                     # Shadcn UI components
+│   ├── hooks/                      # Custom React hooks
+│   ├── pages/                      # Page-level components (optional)
+│   └── providers/                  # React context providers
+│       ├── Providers.tsx           # Combined providers wrapper
+│       ├── QueryProvider.tsx       # React Query provider
+│       └── ThemeProvider.tsx       # Theme provider
+│
+├── application/                    # Application Layer (Use Cases)
+│   └── [your-features]/            # Add your business logic here
+│
+├── domain/                         # Domain layer (Entities, types, validation)
+│   ├── model/                      # Entity definitions
+│   ├── types/                      # Enums, value objects
+│   └── validation/                 # Zod schemas
+│       └── auth.schema.ts          # Auth validation schemas
+│
+├── infrastructure/                 # Infrastructure layer (External services)
+│   ├── supabase/                   # Supabase client & types
+│   │   ├── client.ts               # Browser client
+│   │   ├── server.ts               # Server client
+│   │   ├── index.ts                # Exports
+│   │   ├── types.ts                # Database types
+│   │   └── utils/                  # Auth utilities
+│   │       ├── auth.ts
+│   │       ├── database.ts
+│   │       ├── session.ts
+│   │       └── index.ts
+│   ├── repositories/               # Repository interfaces + implementations
+│   ├── services/                   # External services
+│   └── utils/                      # Infrastructure utilities
+│       └── env-check.ts
+│
+├── config/                         # Configuration
+│   ├── env.ts                      # Environment variables (type-safe)
+│   ├── constants.ts                # Application constants
+│   ├── query-keys.ts               # React Query keys
+│   └── README.md                   # Config documentation
+│
+└── shared/                         # Shared utilities
+    ├── errors/                     # Error handling
+    │   ├── app-errors.ts
+    │   ├── handler.ts
+    │   ├── parser.ts
+    │   └── index.ts
+    └── utils/                      # Common utilities (cn, formatters, etc.)
+        ├── cn.ts
+        └── index.ts
+
+tests/                              # Tests (mirrors src/ structure)
+├── domain/
+├── application/
+└── infrastructure/
+
+supabase/                           # Supabase migrations
+├── migrations/
+│   ├── 001_initial_schema.sql      # User profiles table
+│   ├── 002_rls_policies.sql        # RLS policies
+│   └── 003_create_user_profile_trigger.sql  # Auto-create profile on signup
+
+public/                             # Static assets
+└── images/
+    └── logo/                       # Replace with your logos
+
+.cursor/                            # AI assistant rules & guidelines
+└── rules/                          # Architecture and coding guidelines
+
+[config files]                      # ESLint, TypeScript, Tailwind, etc.
+```
+
+### Architecture Layers
+
+```
+┌─────────────────────────────────────────────────────┐
+│  Presentation Layer (React Components, Hooks)      │
+│  • Client Components                               │
+│  • Server Components                               │
+│  • Server Actions                                  │
+└──────────────────────┬──────────────────────────────┘
+                       │ uses
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│  Application Layer (Use Cases)                     │
+│  • Business Logic                                  │
+│  • Orchestration                                   │
+└──────────────────────┬──────────────────────────────┘
+                       │ uses
+                       ▼
+┌─────────────────────────────────────────────────────┐
+│  Domain Layer (Entities, Types, Validation)        │
+│  • Pure TypeScript                                 │
+│  • No framework dependencies                       │
+└─────────────────────────────────────────────────────┘
+                       ▲
+                       │ implements
+                       │
+┌─────────────────────────────────────────────────────┐
+│  Infrastructure Layer (Supabase, Repositories)     │
+│  • Database access                                 │
+│  • External services                               │
+│  • Data transformation                             │
+└─────────────────────────────────────────────────────┘
+```
+
+**Dependency Rule:** Dependencies only point inward. Outer layers depend on inner layers, never the reverse.
+
+---
+
+## 🔧 Development Conventions
+
+### 🧱 Architecture Rules
+
+- Follows **CLEAN architecture**:
+  - `app` → presentation (routing/UI)
+  - `src/presentation` → UI logic
+  - `src/application` → use cases (business logic)
+  - `src/domain` → entities + validation
+  - `src/infrastructure` → frameworks, DB, and APIs
+- Each layer **only depends inward** (presentation → application → domain).  
+  Infrastructure may depend on domain, but not vice versa.
+
+### 📥 Import Rules
+
+- `presentation` may import from `application` and `domain`
+- `application` may import from `domain` only
+- `domain` must import from no other layer
+- `infrastructure` may import from `domain` and `application`
+- Never import directly from `infrastructure` into `presentation`
+- Use `@/src/...` absolute paths for all imports
+
+### 🧩 File Naming
+
+| Type                       | Convention        |
+| -------------------------- | ----------------- |
+| Use case files             | `*.usecase.ts`    |
+| Repository implementations | `Supabase*.ts`    |
+| Entity models              | `PascalCase.ts`   |
+| Components                 | `PascalCase.tsx`  |
+| Hooks                      | `useSomething.ts` |
+| Utilities                  | `camelCase.ts`    |
+
+### 🧭 Naming & Folder Conventions
+
+- Folder names: **kebab-case**
+- File names: **camelCase or PascalCase** (depending on type)
+- No plural folder names unless they represent collections
+
+### 💻 Component Rules
+
+- Prefer **Server Components** by default.
+- Add `"use client"` **only** when interactivity or state is required.
+- UI components live under `src/presentation/components/`.
+
+### 🔐 Server Actions
+
+- Defined in `app/actions/`
+- Must only call use cases or repositories.
+- Should never directly access Supabase client outside of infrastructure.
+
+### 🧾 Environment Variables
+
+- All environment variables are accessed via `src/config/env.ts`.
+- Never access `process.env` directly in components or hooks.
+
+### 🧪 Testing
+
+- Use **Vitest** for unit/integration tests.
+- Tests mirror the directory of the source code (e.g., `tests/domain` for domain).
+- No tests are placed in `/app`.
+
+### 🧩 Style & Package Rules
+
+- **Use npm only** (`npm install`, no yarn/pnpm)
+- **TailwindCSS** used for styling
+- **Shadcn/UI** for primitives and patterns
+- **ESLint + Prettier** enforce formatting
+
+## 🧠 Agent Guidance (for AI & Devs)
+
+When generating code:
+
+1. Identify which **layer** the file belongs to.
+2. Ensure imports follow the **CLEAN dependency direction**.
+3. Prefer **server-first** components in `/app`.
+4. Use **repositories** for any Supabase or external data calls.
+5. Wrap all root components in proper **providers** (Theme, Query, Supabase).
+6. Maintain **type safety** using **Zod** schemas and shared types.
